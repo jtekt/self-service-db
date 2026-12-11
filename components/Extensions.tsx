@@ -1,8 +1,7 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useTransition } from "react";
+import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { enableExtensionAction } from "@/actions/databases";
 import type { Extension } from "@/lib/extensions";
@@ -12,7 +11,22 @@ type Props = {
   extensions: Extension[];
 };
 
+const chip =
+  "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-sm";
+
 export default function Extensions({ dbName, extensions }: Props) {
+  const [pending, startTransition] = useTransition();
+  const [enabling, setEnabling] = useState<string>();
+  const [error, setError] = useState<string>();
+
+  function enable(name: string) {
+    setEnabling(name);
+    startTransition(async () => {
+      const { error } = await enableExtensionAction(dbName, name);
+      setError(error);
+    });
+  }
+
   return (
     <details className="group">
       <summary className="flex cursor-pointer list-none items-center gap-1 px-1 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
@@ -20,57 +34,34 @@ export default function Extensions({ dbName, extensions }: Props) {
         Extensions
       </summary>
 
-      <ul>
-        {extensions.map((extension) => (
-          <ExtensionItem
-            key={extension.name}
-            dbName={dbName}
-            extension={extension}
-          />
-        ))}
-      </ul>
-    </details>
-  );
-}
-
-function ExtensionItem({
-  dbName,
-  extension,
-}: {
-  dbName: string;
-  extension: Extension;
-}) {
-  const actionWithNames = enableExtensionAction.bind(
-    null,
-    dbName,
-    extension.name
-  );
-  const [state, action, pending] = useActionState(actionWithNames, null);
-
-  return (
-    <li className="px-1 py-2 grid grid-cols-4 gap-2 items-center">
-      <span className="font-mono text-sm">{extension.name}</span>
-      <div className="col-span-3 flex items-center gap-2 text-sm">
-        {extension.enabled ? (
-          <span className="flex items-center gap-1 text-muted-foreground">
-            <CheckIcon className="size-4" />
-            Enabled
-          </span>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => startTransition(() => action())}
-            disabled={pending}
-          >
-            {pending && <Spinner />}
-            Enable
-          </Button>
-        )}
-        {state?.error && (
-          <span className="text-destructive">{state.error}</span>
+      <div className="flex flex-wrap gap-2 px-1 py-2">
+        {extensions.map(({ name, enabled }) =>
+          enabled ? (
+            <span key={name} className={`${chip} bg-secondary`}>
+              <CheckIcon className="size-4" />
+              {name}
+            </span>
+          ) : (
+            <button
+              key={name}
+              type="button"
+              title={`Enable ${name}`}
+              onClick={() => enable(name)}
+              disabled={pending}
+              className={`${chip} text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50`}
+            >
+              {pending && enabling === name ? (
+                <Spinner />
+              ) : (
+                <PlusIcon className="size-4" />
+              )}
+              {name}
+            </button>
+          )
         )}
       </div>
-    </li>
+
+      {error && <p className="px-1 text-sm text-destructive">{error}</p>}
+    </details>
   );
 }
