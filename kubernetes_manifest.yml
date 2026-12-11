@@ -25,7 +25,8 @@ spec:
               value: "5432"
             - name: DB_SSL_REJECT_UNAUTHORIZED
               value: "false"
-
+            - name: ALLOWED_EXTENSIONS
+              value: vector
             # Public values
             - name: NEXT_PUBLIC_DB_HOST
               value: postgresql.ssc.jtektrnd.net

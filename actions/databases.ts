@@ -8,13 +8,16 @@ import {
   getDbsOfuser,
   getUserNameById,
 } from "@/lib/databases";
+import { getExtensions, setExtension } from "@/lib/extensions";
 import {
   DB_HOST,
   DB_PORT,
   NEXT_PUBLIC_PREFIX_DB_NAME_WITH_USERNAME,
   NEXT_PUBLIC_DISABLE_DATABASE_CREATION,
+  allowedExtensions,
 } from "@/config";
 import { isEnabled } from "@/lib/utils";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export const getDatabasesCache = cache(async () => {
@@ -66,4 +69,42 @@ export const deleteDbAction = async (dbName: string) => {
   }
 
   return redirect(`/databases`);
+};
+
+export const getExtensionsCache = cache(async (dbName: string) => {
+  if (!allowedExtensions.length) return [];
+
+  const { db } = await getDatabaseCache(dbName);
+  if (!db) return [];
+
+  // Optional section: never fail the whole database page over it
+  try {
+    return await getExtensions(db, allowedExtensions);
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+});
+
+export const setExtensionAction = async (
+  dbName: string,
+  name: string,
+  enabled: boolean
+) => {
+  if (!allowedExtensions.includes(name))
+    return { error: `Extension ${name} is not allowed` };
+
+  const userId = await getUserIdFromSession();
+  const db = await getDbOfUser(userId as number, dbName);
+
+  if (!db) return { error: `${dbName} is not a DB of user ${userId}` };
+
+  try {
+    await setExtension(db, name, enabled);
+  } catch (error: any) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/databases/${dbName}`);
+  return {};
 };

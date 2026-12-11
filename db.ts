@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Client, Pool } from "pg";
 import {
   DB_HOST,
   DB_PORT,
@@ -27,3 +27,18 @@ const options = {
 };
 
 export const pool = new Pool(options);
+
+// The pool is bound to the admin's default database: other databases need
+// their own short-lived connection
+export async function withDatabase<T>(
+  database: string,
+  fn: (client: Client) => Promise<T>
+) {
+  const client = new Client({ ...options, database });
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end();
+  }
+}

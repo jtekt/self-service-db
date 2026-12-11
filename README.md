@@ -15,6 +15,7 @@ On/off flags are enabled by `true`, `1` or `yes` (any case). Anything else, incl
 | DB_USE_SSL                               | Connect to PostgreSQL using SSL (on/off)                       |                                          |
 | DB_SSL_REJECT_UNAUTHORIZED               | With SSL, verify the server certificate (pg `rejectUnauthorized`); only `false`, `0` or `no` turn it off | true                                     |
 | ROLE_OPTIONS                             | Comma-separated options for created roles                                   | NOSUPERUSER,CREATEDB,CREATEROLE,INHERIT  |
+| ALLOWED_EXTENSIONS                       | Comma-separated extensions users may enable in their databases (e.g. `vector`); unset hides the feature. Enabled as `DB_USER`, so untrusted extensions need a superuser |                                          |
 | SESSION_SECRET                           | Secret used to sign the session cookie                                      |                                          |
 | SESSION_COOKIE_NAME                      | Name of the session cookie                                                  | self_db_session                          |
 | RDS_PROXY_NAME                           | If set, registers user credentials with this RDS Proxy                      |                                          |
