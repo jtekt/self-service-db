@@ -12,7 +12,7 @@ import { env } from "next-runtime-env";
 import { getDatabaseCache, getExtensionsCache } from "@/actions/databases";
 import { Input } from "@/components/ui/input";
 import CopyToClipboardButton from "@/components/CopyToClipboardButton";
-import ExtensionsCard from "@/components/ExtensionsCard";
+import Extensions from "@/components/Extensions";
 
 type Params = { name: string };
 export default async function DatabasePage(props: { params: Promise<Params> }) {
@@ -101,8 +101,8 @@ export default async function DatabasePage(props: { params: Promise<Params> }) {
         </dl>
 
         {extensions.length > 0 && (
-          <div className="mt-6">
-            <ExtensionsCard dbName={params.name} extensions={extensions} />
+          <div className="mt-4">
+            <Extensions dbName={params.name} extensions={extensions} />
           </div>
         )}
       </div>
