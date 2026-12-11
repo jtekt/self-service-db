@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, PlusIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { setExtensionAction } from "@/actions/databases";
 import type { Extension } from "@/lib/extensions";
@@ -26,11 +26,8 @@ export default function Extensions({ dbName, extensions }: Props) {
   }
 
   return (
-    <details className="group">
-      <summary className="flex cursor-pointer list-none items-center gap-1 px-1 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-        <ChevronRightIcon className="size-4 transition-transform group-open:rotate-90" />
-        Extensions
-      </summary>
+    <section>
+      <h3 className="px-1 py-2 text-sm font-medium">Extensions</h3>
 
       <div className="flex flex-wrap gap-2 px-1 py-2">
         {extensions.map((extension) => {
@@ -62,6 +59,6 @@ export default function Extensions({ dbName, extensions }: Props) {
       </div>
 
       {error && <p className="px-1 text-sm text-destructive">{error}</p>}
-    </details>
+    </section>
   );
 }
