@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { CheckIcon, PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { setExtensionAction } from "@/actions/databases";
 import type { Extension } from "@/lib/extensions";
-import { cn } from "@/lib/utils";
 
 type Props = {
   dbName: string;
@@ -35,25 +35,19 @@ export default function Extensions({ dbName, extensions }: Props) {
           const Icon = enabled ? CheckIcon : PlusIcon;
 
           return (
-            <button
+            <Button
               key={name}
-              type="button"
+              size="sm"
+              variant={enabled ? "secondary" : "outline"}
               aria-pressed={enabled}
               title={`${enabled ? "Disable" : "Enable"} ${name}`}
               onClick={() => toggle(extension)}
               disabled={pending}
-              className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-sm leading-none hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
-                enabled ? "bg-secondary" : "text-muted-foreground"
-              )}
+              className="rounded-full"
             >
-              {pending && toggling === name ? (
-                <Spinner />
-              ) : (
-                <Icon className="size-4" />
-              )}
+              {pending && toggling === name ? <Spinner /> : <Icon />}
               {name}
-            </button>
+            </Button>
           );
         })}
       </div>
