@@ -8,7 +8,7 @@ import {
   getDbsOfuser,
   getUserNameById,
 } from "@/lib/databases";
-import { enableExtension, getExtensions } from "@/lib/extensions";
+import { getExtensions, setExtension } from "@/lib/extensions";
 import {
   DB_HOST,
   DB_PORT,
@@ -86,7 +86,11 @@ export const getExtensionsCache = cache(async (dbName: string) => {
   }
 });
 
-export const enableExtensionAction = async (dbName: string, name: string) => {
+export const setExtensionAction = async (
+  dbName: string,
+  name: string,
+  enabled: boolean
+) => {
   if (!allowedExtensions.includes(name))
     return { error: `Extension ${name} is not allowed` };
 
@@ -96,7 +100,7 @@ export const enableExtensionAction = async (dbName: string, name: string) => {
   if (!db) return { error: `${dbName} is not a DB of user ${userId}` };
 
   try {
-    await enableExtension(db, name);
+    await setExtension(db, name, enabled);
   } catch (error: any) {
     return { error: error.message };
   }

@@ -3,26 +3,24 @@
 import { useState, useTransition } from "react";
 import { CheckIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
-import { enableExtensionAction } from "@/actions/databases";
+import { setExtensionAction } from "@/actions/databases";
 import type { Extension } from "@/lib/extensions";
+import { cn } from "@/lib/utils";
 
 type Props = {
   dbName: string;
   extensions: Extension[];
 };
 
-const chip =
-  "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-sm";
-
 export default function Extensions({ dbName, extensions }: Props) {
   const [pending, startTransition] = useTransition();
-  const [enabling, setEnabling] = useState<string>();
+  const [toggling, setToggling] = useState<string>();
   const [error, setError] = useState<string>();
 
-  function enable(name: string) {
-    setEnabling(name);
+  function toggle({ name, enabled }: Extension) {
+    setToggling(name);
     startTransition(async () => {
-      const { error } = await enableExtensionAction(dbName, name);
+      const { error } = await setExtensionAction(dbName, name, !enabled);
       setError(error);
     });
   }
@@ -35,30 +33,32 @@ export default function Extensions({ dbName, extensions }: Props) {
       </summary>
 
       <div className="flex flex-wrap gap-2 px-1 py-2">
-        {extensions.map(({ name, enabled }) =>
-          enabled ? (
-            <span key={name} className={`${chip} bg-secondary`}>
-              <CheckIcon className="size-4" />
-              {name}
-            </span>
-          ) : (
+        {extensions.map((extension) => {
+          const { name, enabled } = extension;
+          const Icon = enabled ? CheckIcon : PlusIcon;
+
+          return (
             <button
               key={name}
               type="button"
-              title={`Enable ${name}`}
-              onClick={() => enable(name)}
+              aria-pressed={enabled}
+              title={`${enabled ? "Disable" : "Enable"} ${name}`}
+              onClick={() => toggle(extension)}
               disabled={pending}
-              className={`${chip} text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50`}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-sm hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
+                enabled ? "bg-secondary" : "text-muted-foreground"
+              )}
             >
-              {pending && enabling === name ? (
+              {pending && toggling === name ? (
                 <Spinner />
               ) : (
-                <PlusIcon className="size-4" />
+                <Icon className="size-4" />
               )}
               {name}
             </button>
-          )
-        )}
+          );
+        })}
       </div>
 
       {error && <p className="px-1 text-sm text-destructive">{error}</p>}

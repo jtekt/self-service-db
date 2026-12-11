@@ -17,7 +17,15 @@ export const getExtensions = (database: string, names: string[]) =>
     return rows;
   });
 
-export const enableExtension = (database: string, name: string) =>
+// No CASCADE: PostgreSQL refuses to drop an extension that objects still use
+export const setExtension = (database: string, name: string, enabled: boolean) =>
   withDatabase(database, (client) =>
-    client.query(format(`CREATE EXTENSION IF NOT EXISTS %I`, name))
+    client.query(
+      format(
+        enabled
+          ? `CREATE EXTENSION IF NOT EXISTS %I`
+          : `DROP EXTENSION IF EXISTS %I`,
+        name
+      )
+    )
   );
