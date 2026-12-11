@@ -10,6 +10,7 @@ export const {
   SESSION_SECRET = "",
 
   ROLE_OPTIONS = "NOSUPERUSER,CREATEDB,CREATEROLE,INHERIT",
+  ALLOWED_EXTENSIONS = "",
 
   NEXT_PUBLIC_PREFIX_DB_NAME_WITH_USERNAME,
   NEXT_PUBLIC_DISABLE_USER_REGISTRATION,
@@ -25,5 +26,8 @@ export const {
 
 // export const encodedJwtSecret = new TextEncoder().encode(JWT_SECRET);
 export const roleOptions = ROLE_OPTIONS.split(",").join(" ");
+export const allowedExtensions = ALLOWED_EXTENSIONS.split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
 
 export const usernameRegex = /^[a-z][a-z0-9_]*$/;

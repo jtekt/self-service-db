@@ -9,9 +9,10 @@ import {
 } from "@/components/ui/breadcrumb";
 
 import { env } from "next-runtime-env";
-import { getDatabaseCache } from "@/actions/databases";
+import { getDatabaseCache, getExtensionsCache } from "@/actions/databases";
 import { Input } from "@/components/ui/input";
 import CopyToClipboardButton from "@/components/CopyToClipboardButton";
+import ExtensionsCard from "@/components/ExtensionsCard";
 
 type Params = { name: string };
 export default async function DatabasePage(props: { params: Promise<Params> }) {
@@ -21,7 +22,10 @@ export default async function DatabasePage(props: { params: Promise<Params> }) {
   // Unset: omit sslmode so the client falls back to its own default (libpq: prefer)
   const NEXT_PUBLIC_DB_SSL_MODE = env("NEXT_PUBLIC_DB_SSL_MODE");
 
-  const database = await getDatabaseCache(params.name);
+  const [database, extensions] = await Promise.all([
+    getDatabaseCache(params.name),
+    getExtensionsCache(params.name),
+  ]);
 
   const host = NEXT_PUBLIC_DB_HOST || database.host;
   const port = NEXT_PUBLIC_DB_PORT || database.port;
@@ -95,6 +99,12 @@ export default async function DatabasePage(props: { params: Promise<Params> }) {
             </div>
           ))}
         </dl>
+
+        {extensions.length > 0 && (
+          <div className="mt-6">
+            <ExtensionsCard dbName={params.name} extensions={extensions} />
+          </div>
+        )}
       </div>
     </>
   );
