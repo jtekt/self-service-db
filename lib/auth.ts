@@ -1,8 +1,7 @@
 import { Client } from "pg";
-import { roleOptions, DB_USER, RDS_PROXY_NAME, usernameRegex } from "@/config";
+import { roleOptions, DB_USER, usernameRegex } from "@/config";
 import { format } from "node-pg-format";
 import { commonOptions, pool } from "@/db";
-import { registerUserInRdsProxy } from "./rds";
 import z from "zod";
 
 export type Credentials = {
@@ -40,8 +39,6 @@ export async function register(credentials: Credentials) {
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
   const { username, password } = parsed.data;
 
-  if (RDS_PROXY_NAME) await registerUserInRdsProxy(username, password);
-
   const query = format(
     `CREATE ROLE %I WITH LOGIN PASSWORD '%s' %s;`,
     username,
@@ -51,6 +48,7 @@ export async function register(credentials: Credentials) {
 
   await pool.query(query);
 
-  // Somehow needed for RDS
+  // Lets a non-superuser admin create (WITH OWNER) and drop the user's
+  // databases, which requires membership in the owner role
   await pool.query(format(`GRANT %s TO %s;`, username, DB_USER));
 }

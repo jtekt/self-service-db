@@ -15,13 +15,6 @@ export const {
   NEXT_PUBLIC_PREFIX_DB_NAME_WITH_USERNAME,
   NEXT_PUBLIC_DISABLE_USER_REGISTRATION,
   NEXT_PUBLIC_DISABLE_DATABASE_CREATION,
-
-  // Specific to RDS
-  RDS_PROXY_NAME,
-  AWS_ACCESS_KEY = "",
-  AWS_SECRET_ACCESS_KEY = "",
-  AWS_REGION = "us-east-1",
-  RDS_PROXY_AUTH_SECRET_PREFIX = "self-service-db-users",
 } = process.env;
 
 // export const encodedJwtSecret = new TextEncoder().encode(JWT_SECRET);
