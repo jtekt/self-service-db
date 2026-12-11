@@ -43,7 +43,7 @@ export default function Extensions({ dbName, extensions }: Props) {
               onClick={() => toggle(extension)}
               disabled={pending}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-sm hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
+                "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-sm leading-none hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
                 enabled ? "bg-secondary" : "text-muted-foreground"
               )}
             >
