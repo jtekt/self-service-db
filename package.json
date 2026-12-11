@@ -9,8 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-rds": "^3.969.0",
-    "@aws-sdk/client-secrets-manager": "^3.969.0",
     "@hookform/resolvers": "^5.2.2",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
